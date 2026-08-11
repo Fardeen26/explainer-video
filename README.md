@@ -41,10 +41,10 @@ This local plugin uses the media MCP server at `http://localhost:8787/mcp`, so i
 
 If you self-host the media service, copy [.env.example](.env.example) to `mcp-server/.dev.vars` and replace the placeholder values. The two required secrets are:
 
-- `OPENAI_API_KEY` — used for per-scene voiceover.
+- `OPENROUTER_API_KEY` — used for per-scene voiceover through OpenRouter.
 - `REPLICATE_API_TOKEN` — used for image upscaling.
 
-`OPENAI_TTS_MODEL` and `PUBLIC_MEDIA_BASE_URL` are non-secret Worker settings. Configure them in `mcp-server/wrangler.jsonc`; `PUBLIC_MEDIA_BASE_URL` must point to the public URL of your R2 bucket so generated media can be read by Codex.
+`OPENROUTER_TTS_MODEL` and `PUBLIC_MEDIA_BASE_URL` are non-secret Worker settings. Configure them in `mcp-server/wrangler.jsonc`; `PUBLIC_MEDIA_BASE_URL` must point to the public URL of your R2 bucket so generated media can be read by Codex. The default TTS model is OpenAI's model through OpenRouter; you can replace it with any OpenRouter speech model if needed.
 
 `REMOTION_BROWSER_EXECUTABLE` is optional and is only needed when the local Remotion renderer cannot discover Chrome or Edge.
 
@@ -73,11 +73,11 @@ The skills carry the story, geometry, and production rules — the prompt only n
 
 ## Media service
 
-The plugin uses OpenAI voiceover through its bundled media service; it does not use ElevenLabs. Start the local media service before creating a video:
+The plugin uses OpenRouter voiceover through its bundled media service. Start the local media service before creating a video:
 
 ```bash
 cd mcp-server
-cp ../.env.example .dev.vars     # set OPENAI_API_KEY and REPLICATE_API_TOKEN
+cp ../.env.example .dev.vars     # set OPENROUTER_API_KEY and REPLICATE_API_TOKEN
 npm install
 npm run cf-typegen
 npm run dev                       # serves http://localhost:8787/mcp
@@ -89,7 +89,7 @@ For a deployed service, create/configure the R2 bucket, set `PUBLIC_MEDIA_BASE_U
 cd mcp-server
 npm install
 npm run cf-typegen
-npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put OPENROUTER_API_KEY
 npx wrangler secret put REPLICATE_API_TOKEN
 npm run deploy
 ```

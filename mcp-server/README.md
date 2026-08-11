@@ -3,7 +3,7 @@
 A small, stateless Cloudflare MCP server with two tools:
 
 - `upscale_image` accepts an HTTP(S) image URL or a base64 image data URI, upscales it with Replicate, and stores it in R2.
-- `generate_voiceover` creates narration with OpenAI TTS and stores it in R2.
+- `generate_voiceover` creates narration with an OpenRouter TTS model and stores it in R2.
 
 ## Local setup
 
@@ -25,7 +25,7 @@ API keys belong in `.dev.vars` locally and in Wrangler secrets in production. Do
 The repository's `.mcp.json` is configured for the local server at `http://localhost:8787/mcp`. To deploy your own independent service:
 
 ```bash
-npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put OPENROUTER_API_KEY
 npx wrangler secret put REPLICATE_API_TOKEN
 npx wrangler deploy
 ```

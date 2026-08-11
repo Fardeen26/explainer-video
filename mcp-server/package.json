@@ -14,7 +14,6 @@
 	"dependencies": {
 		"@modelcontextprotocol/sdk": "^1.29.0",
 		"agents": "^0.17.1",
-		"openai": "^6.47.0",
 		"replicate": "^1.4.0",
 		"zod": "^4.4.3"
 	},

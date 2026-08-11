@@ -1,2 +1,2 @@
-OPENAI_API_KEY=sk-your-openai-key
+OPENROUTER_API_KEY=sk-or-v1-your-openrouter-key
 REPLICATE_API_TOKEN=r8_your-replicate-token

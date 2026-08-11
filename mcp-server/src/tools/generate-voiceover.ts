@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import OpenAI from "openai";
 import { z } from "zod";
 import { saveToR2 } from "../storage";
+import { requestOpenRouterSpeech } from "../voiceover";
 
 const voices = [
 	"alloy",
@@ -30,8 +30,6 @@ const contentTypes: Record<(typeof formats)[number], string> = {
 };
 
 export function registerGenerateVoiceover(server: McpServer, env: Env): void {
-	const openai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
-
 	server.registerTool(
 		"generate_voiceover",
 		{
@@ -47,12 +45,11 @@ export function registerGenerateVoiceover(server: McpServer, env: Env): void {
 		},
 		async ({ text, voice, instructions, format, filename }) => {
 			try {
-				const response = await openai.audio.speech.create({
-					model: env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts",
-					input: text,
+				const response = await requestOpenRouterSpeech(env, {
+					text,
 					voice,
 					instructions,
-					response_format: format,
+					format,
 				});
 
 				const asset = await saveToR2(env, response, {
