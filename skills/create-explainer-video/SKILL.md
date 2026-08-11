@@ -11,7 +11,7 @@ Produce the finished video in the user's current writable workspace.
 
 **A rendered MP4 is not a finished run.** Before reporting success, all of the following must be true, or you report exactly what is missing instead of claiming completion:
 
-- `node <plugin-root>/scripts/validate-project.mjs` exits 0 in the workspace.
+- `npx tsx <plugin-root>/scripts/validate-project.ts` exits 0 in the workspace.
 - `output/captions.ass` and `output/word-timings.json` exist and are non-empty.
 - `output/storyboard-geometry.json` exists with `ratio_verified: true` on the master and every slot.
 - One audio clip exists per scene under `assets/audio/scenes/`, and `output/scene-timings.json` has `timing_source: per_scene_audio` for every scene.
@@ -36,7 +36,7 @@ Read `../../references/story-rules.md`, `../../references/house-style.md`, and `
 - Use local Python (`pydub`, `faster-whisper`) and FFprobe/FFmpeg for audio analysis, cropping, mixing, subtitles, encoding, and validation.
 - Treat measured audio timestamps as the visual timeline. Never assign a global fixed duration.
 - Do not restart the entire workflow when only one asset or scene needs correction — see the correction rule below.
-- Prefer the bundled scripts (`scripts/*.mjs`, `scripts/*.py`) over improvised multi-step shell commands — they exist specifically to avoid quoting/escaping mistakes with generated filenames and paths.
+- Prefer the bundled scripts (`scripts/*.ts`, `scripts/*.py`) over improvised multi-step shell commands — they exist specifically to avoid quoting/escaping mistakes with generated filenames and paths.
 - A file download blocked by the workspace network sandbox is not a failure — retry the same download once outside the sandbox before treating it as blocked.
 
 ## Workflow
@@ -53,8 +53,8 @@ Read `../../references/story-rules.md`, `../../references/house-style.md`, and `
 4. **Voice** — only after `output/storyboard.json` and `output/voice-config.json` exist (System boundaries): one `generate_voiceover` call per scene, saved as `assets/audio/scenes/scene-NN.mp3` matching image numbering. May run concurrently with step 3 since it depends only on narration text.
 5. **Timing** — FFprobe every clip, concatenate with `pydub` to `assets/audio/voiceover.mp3`, write `output/scene-timings.json` (`timing_source: per_scene_audio`), run `python <plugin-root>/scripts/analyze_audio.py assets/audio/voiceover.mp3`.
 6. **Captions** — `python <plugin-root>/scripts/align_words.py output/scene-timings.json --words output/word-timings.json --captions output/captions.ass`; resolve every scene's 2-5 reveal-beat triggers from the result — no scene may end up with zero resolved beats.
-7. **Render** — follow the render-storyboard-video skill contract (`../render-storyboard-video/SKILL.md`) steps 8-10: prepare the overlay project with `scripts/prepare-overlay-project.mjs`, validate with `scripts/validate-overlay-storyboard.mjs`, run layout QA, render, finalize.
-8. **Validate** — run `node <plugin-root>/scripts/validate-project.mjs . --render-project <render-dir>/src/project.json` (the render directory from step 7) and fix every FAIL (see Definition of done). Then judge:
+7. **Render** — follow the render-storyboard-video skill contract (`../render-storyboard-video/SKILL.md`) steps 8-10: prepare the overlay project with `npx tsx scripts/prepare-overlay-project.ts`, validate with `npx tsx scripts/validate-overlay-storyboard.ts`, run layout QA, render, finalize.
+8. **Validate** — run `npx tsx <plugin-root>/scripts/validate-project.ts . --render-project <render-dir>/src/project.json` (the render directory from step 7) and fix every FAIL (see Definition of done). Then judge:
    - scene count is 3-6 and every slide earns its place,
    - every slide uses the same declared theme, one clear idea, at least one named recurring character or object, and one explanatory visual, understandable within two seconds without narration,
    - no text sits over faces, hands, screens, dense artwork, dividers, borders, or the caption-safe area; the theme's accent colors are used only for emphasis, never body copy,

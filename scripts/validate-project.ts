@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Deterministic post-build gate for an explainer video project directory.
-// Usage: node scripts/validate-project.mjs [projectRoot] [--json report.json] [--render-project <path/to/project.json>]
+// Usage: npx tsx scripts/validate-project.ts [projectRoot] [--json report.json] [--render-project <path/to/project.json>]
 
 import fs from "node:fs";
 import path from "node:path";

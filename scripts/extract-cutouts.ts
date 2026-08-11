@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Key a flat chroma-key background out of one cropped cutout cell, producing a
 // transparent PNG for use as a Remotion overlay asset.
-// Usage: node scripts/extract-cutouts.mjs <input.png> <output.png> [--color 0xFF00FF] [--similarity 0.12] [--blend 0.06]
+// Usage: npx tsx scripts/extract-cutouts.ts <input.png> <output.png> [--color 0xFF00FF] [--similarity 0.12] [--blend 0.06]
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +19,7 @@ for (let i = 0; i < args.length; i += 1) {
 }
 const [input, output] = positional;
 if (!input || !output) {
-  console.error("usage: node scripts/extract-cutouts.mjs <input.png> <output.png> [--color 0xFF00FF] [--similarity 0.12] [--blend 0.06]");
+  console.error("usage: npx tsx scripts/extract-cutouts.ts <input.png> <output.png> [--color 0xFF00FF] [--similarity 0.12] [--blend 0.06]");
   process.exit(1);
 }
 if (!fs.existsSync(input)) {
@@ -43,7 +43,7 @@ if (probe.status !== 0) {
   console.error(`ffprobe could not inspect ${output}: ${probe.stderr}`);
   process.exit(1);
 }
-const stream = JSON.parse(probe.stdout).streams?.[0];
+const stream: {pix_fmt?: string; width?: number; height?: number} | undefined = JSON.parse(probe.stdout).streams?.[0];
 if (!stream || !/a$/.test(stream.pix_fmt ?? "")) {
   console.error(`warning: ${output} has pixel format "${stream?.pix_fmt}" — no alpha channel, chroma key likely failed`);
   process.exit(1);
@@ -56,7 +56,7 @@ if (alphaBytes.status !== 0 || !alphaBytes.stdout?.length) {
   process.exit(1);
 }
 let alphaSum = 0;
-for (const byte of alphaBytes.stdout) alphaSum += byte;
+for (const byte of alphaBytes.stdout as unknown as Buffer) alphaSum += byte;
 const yavg = alphaSum / alphaBytes.stdout.length;
 if (yavg > 250) {
   console.error(`warning: ${output} alpha channel averages ${yavg.toFixed(1)}/255 — nearly fully opaque, chroma key likely did not match the background`);

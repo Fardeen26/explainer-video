@@ -7,7 +7,7 @@ if (process.platform === "win32" && process.arch === "arm64") {
   const candidates = [
     process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "CodexTools", "node-x64", "node.exe"),
     "C:\\tools\\node-x64\\node.exe",
-  ].filter(Boolean);
+  ].filter((candidate): candidate is string => Boolean(candidate));
   const found = candidates.find((p) => fs.existsSync(p));
   console.error(
     [
@@ -24,4 +24,3 @@ if (process.platform === "win32" && process.arch === "arm64") {
 }
 
 console.log(`Remotion runtime supported: ${process.platform} ${process.arch}`);
-

@@ -58,8 +58,15 @@ if (rendered.length > 0) {
   console.log(`Contact sheet: ${contactPath}`);
 }
 
-function parseArgs(argv) {
-  const parsed = {};
+type RenderArgs = {
+  projectPath?: string;
+  entry?: string;
+  composition?: string;
+  outDir?: string;
+};
+
+function parseArgs(argv: string[]): RenderArgs {
+  const parsed: RenderArgs = {};
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--project") parsed.projectPath = argv[++index];
@@ -67,7 +74,7 @@ function parseArgs(argv) {
     else if (arg === "--composition") parsed.composition = argv[++index];
     else if (arg === "--out-dir") parsed.outDir = argv[++index];
     else if (arg === "--help" || arg === "-h") {
-      console.error("Usage: node scripts/render-layout-stills.mjs [--project src/project.json] [--out-dir output/qa/layout]");
+      console.error("Usage: npx tsx scripts/render-layout-stills.ts [--project src/project.json] [--out-dir output/qa/layout]");
       process.exit(0);
     } else {
       throw new Error(`Unexpected argument: ${arg}`);

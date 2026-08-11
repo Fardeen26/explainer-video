@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copy the bundled Remotion overlay template into a project directory and make
 // its dependencies available without a per-project npm install.
-// Usage: node scripts/prepare-overlay-project.mjs <destinationDir>
+// Usage: npx tsx scripts/prepare-overlay-project.ts <destinationDir>
 
 import fs from "node:fs";
 import path from "node:path";
@@ -12,13 +12,13 @@ const templateDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
   "..", "assets", "remotion-overlay-template");
 const dest = process.argv[2];
 if (!dest) {
-  console.error("usage: node scripts/prepare-overlay-project.mjs <destinationDir>");
+  console.error("usage: npx tsx scripts/prepare-overlay-project.ts <destinationDir>");
   process.exit(1);
 }
 
 const SKIP = new Set(["node_modules", "output", "package-lock.json"]);
 
-function copyDir(from, to) {
+function copyDir(from: string, to: string): void {
   fs.mkdirSync(to, {recursive: true});
   for (const entry of fs.readdirSync(from, {withFileTypes: true})) {
     if (SKIP.has(entry.name)) continue;
@@ -57,7 +57,7 @@ if (process.platform === "win32" && process.arch === "arm64") {
     process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "CodexTools", "node-x64", "node.exe"),
     "C:\\tools\\node-x64\\node.exe",
   ].filter(Boolean);
-  const found = candidates.find((p) => fs.existsSync(p));
+  const found = candidates.find((p): p is string => Boolean(p) && fs.existsSync(p));
   console.log(
     found
       ? `Note: this is win32 arm64 — Remotion needs x64 Node to render. Found one at ${found}; prepend its directory to PATH before running npm/preflight/render in ${path.resolve(dest)}.`

@@ -1,0 +1,19 @@
+{
+  "name": "codex-explainer-video-plugin-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "type-check": "tsc --noEmit -p tsconfig.scripts.json",
+    "test": "tsx --test tests/*.test.ts",
+    "validate-project": "tsx scripts/validate-project.ts",
+    "validate-overlay-storyboard": "tsx scripts/validate-overlay-storyboard.ts",
+    "analyze-overlay-layout": "tsx scripts/analyze-overlay-layout.ts",
+    "extract-cutouts": "tsx scripts/extract-cutouts.ts",
+    "prepare-overlay-project": "tsx scripts/prepare-overlay-project.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.2"
+  }
+}

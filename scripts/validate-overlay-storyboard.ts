@@ -5,7 +5,7 @@ import path from "node:path";
 
 const file = process.argv[2];
 if (!file) {
-  console.error("Usage: node validate-overlay-storyboard.mjs <project.json>");
+  console.error("Usage: node validate-overlay-storyboard.ts <project.json>");
   process.exit(2);
 }
 

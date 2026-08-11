@@ -164,7 +164,7 @@ When the master storyboard prompt includes a chroma-key asset tray (see `house-s
 2. Key each cropped cell to a transparent PNG:
 
    ```powershell
-   node <plugin-root>/scripts/extract-cutouts.mjs <cropped-cell.png> public/overlays/<name>.png --color 0xFF00FF
+   npx tsx <plugin-root>/scripts/extract-cutouts.ts <cropped-cell.png> public/overlays/<name>.png --color 0xFF00FF
    ```
 
    Use `--color 0x00FF00` when the tray used green chroma instead of magenta. The script reports if the result has no meaningful transparency (chroma key failed) — recrop or regenerate that cell rather than shipping an opaque cutout.
@@ -222,13 +222,13 @@ Every cue target must match a group, asset, shape, or essential-text ID. Multipl
 Run the layout analyzer after `project.json` is written and before the expensive final render:
 
 ```powershell
-node scripts/analyze-overlay-layout.mjs src/project.json --json output/layout-report.json
+npx tsx scripts/analyze-overlay-layout.ts src/project.json --json output/layout-report.json
 ```
 
 From the plugin root, run:
 
 ```powershell
-node scripts/analyze-overlay-layout.mjs <copied-template>/src/project.json --json <copied-template>/output/layout-report.json
+npx tsx scripts/analyze-overlay-layout.ts <copied-template>/src/project.json --json <copied-template>/output/layout-report.json
 ```
 
 The analyzer uses FFmpeg to sample each raster background scene, estimate dense illustration regions, resolve anchored groups, and compare them with deterministic text, shape, and asset boxes. SVG backgrounds skip raster saliency but still receive geometry and overlap checks. The analyzer does not mutate the project unless `--apply` is used. It reports:
@@ -255,4 +255,3 @@ npm run layout-stills
 ```
 
 This writes individual scene stills and `output/qa/layout/layout-contact-sheet.png`.
-

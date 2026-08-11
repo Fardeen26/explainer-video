@@ -103,7 +103,7 @@ Storyboard panels combine with editable Remotion overlays for diagrams, charts, 
 Run the layout analyzer before the final Remotion render to catch text or filled shapes that collide with dense illustration detail:
 
 ```bash
-node scripts/analyze-overlay-layout.mjs my-video/src/project.json --json my-video/output/layout-report.json
+npx tsx scripts/analyze-overlay-layout.ts my-video/src/project.json --json my-video/output/layout-report.json
 ```
 
 For smarter placement, add scene `objects`, anchored overlay `groups`, and element `intent` metadata to `project.json`, then run `npm run layout-fix` (moves colliding or auto-place text) and `npm run layout-stills` (renders a contact sheet at `output/qa/layout/layout-contact-sheet.png` for review before a full render).

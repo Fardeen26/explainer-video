@@ -31,6 +31,13 @@ const DEFAULT_OPTIONS = {
   marginY: 0.06,
 };
 
+type ParsedArgs = {
+  projectPath?: string;
+  publicDir?: string;
+  jsonPath?: string;
+  options: Record<string, any>;
+};
+
 const args = parseArgs(process.argv.slice(2));
 if (!args.projectPath) {
   usage();
@@ -42,7 +49,7 @@ const projectDir = path.dirname(projectPath);
 const publicDir = path.resolve(args.publicDir ?? path.join(projectDir, "..", "public"));
 const options = {...DEFAULT_OPTIONS, ...args.options};
 const project = JSON.parse(fs.readFileSync(projectPath, "utf8"));
-let report = analyzeProject(project, projectPath, publicDir, options);
+let report: any = analyzeProject(project, projectPath, publicDir, options);
 
 if (options.apply) {
   const appliedMoves = applyMoves(project, report, options);
@@ -64,8 +71,8 @@ const hasWarnings = report.findings.some((finding) => finding.severity === "warn
 if (options.failOn === "error" && hasErrors) process.exit(1);
 if (options.failOn === "warning" && (hasErrors || hasWarnings)) process.exit(1);
 
-function parseArgs(argv) {
-  const parsed = {options: {}};
+function parseArgs(argv: string[]): ParsedArgs {
+  const parsed: ParsedArgs = {options: {}};
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--public-dir") parsed.publicDir = argv[++index];
@@ -91,7 +98,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  console.error("Usage: node scripts/analyze-overlay-layout.mjs <project.json> [--public-dir public] [--json output/layout-report.json] [--apply] [--apply-all] [--fail-on none|warning|error]");
+  console.error("Usage: npx tsx scripts/analyze-overlay-layout.ts <project.json> [--public-dir public] [--json output/layout-report.json] [--apply] [--apply-all] [--fail-on none|warning|error]");
 }
 
 function analyzeProject(project, projectPath, publicDir, options) {
@@ -105,7 +112,7 @@ function analyzeProject(project, projectPath, publicDir, options) {
   for (const [sceneIndex, scene] of (project.scenes ?? []).entries()) {
     const imagePath = path.resolve(publicDir, scene.backgroundImage ?? "");
     const sceneLocation = `scenes[${sceneIndex}]`;
-    const sceneReport = {
+    const sceneReport: any = {
       id: scene.id ?? sceneLocation,
       imagePath,
       elements: [],
@@ -191,15 +198,16 @@ function analyzeProject(project, projectPath, publicDir, options) {
   };
 }
 
-function applyMoves(project, report, options) {
+function applyMoves(project: any, report: any, options: any): any[] {
   const moves = [];
   const movedGroups = new Set();
-  const scenesById = new Map((project.scenes ?? []).map((scene) => [scene.id, scene]));
-  for (const sceneReport of report.scenes ?? []) {
+  const scenesById: Map<string, any> = new Map((project.scenes ?? []).map((scene: any) => [scene.id, scene]));
+  const sceneReports: any[] = report.scenes ?? [];
+  for (const sceneReport of sceneReports) {
     const scene = scenesById.get(sceneReport.id);
     if (!scene?.overlay?.essentialText) continue;
-    const textsById = new Map(scene.overlay.essentialText.map((text) => [text.id, text]));
-    const groupsById = new Map((scene.overlay.groups ?? []).map((group) => [group.id, group]));
+    const textsById: Map<string, any> = new Map(scene.overlay.essentialText.map((text: any) => [text.id, text]));
+    const groupsById: Map<string, any> = new Map((scene.overlay.groups ?? []).map((group: any) => [group.id, group]));
     for (const elementReport of sceneReport.elements ?? []) {
       const move = elementReport.recommendedMove;
       if (!move) continue;
@@ -242,7 +250,7 @@ function applyMoves(project, report, options) {
   return moves;
 }
 
-function loadSaliency(imagePath, sampleWidth, sampleHeight) {
+function loadSaliency(imagePath: string, sampleWidth: number, sampleHeight: number): any {
   if (path.extname(imagePath).toLowerCase() === ".svg") {
     return {
       mode: "vector-skipped",
@@ -270,11 +278,11 @@ function loadSaliency(imagePath, sampleWidth, sampleHeight) {
   ], {encoding: null, maxBuffer: sampleWidth * sampleHeight * 4});
 
   if (result.status !== 0) {
-    const stderr = result.stderr ? result.stderr.toString("utf8") : "";
+    const stderr = result.stderr ? String(result.stderr) : "";
     throw new Error(`ffmpeg could not decode ${imagePath}\n${stderr}`);
   }
 
-  const pixels = result.stdout;
+  const pixels = result.stdout as unknown as Buffer;
   if (pixels.length !== sampleWidth * sampleHeight) {
     throw new Error(`Unexpected decoded size for ${imagePath}: ${pixels.length} bytes`);
   }
@@ -690,7 +698,7 @@ function objectOverlapPenalty(bbox, element, context) {
   return penalty;
 }
 
-function targetDistancePenalty(bbox, target, intent = {}) {
+function targetDistancePenalty(bbox: any, target: any, intent: any = {}) {
   const center = boxCenter(bbox);
   const targetCenter = boxCenter(target.bbox);
   const distance = Math.hypot(center.x - targetCenter.x, center.y - targetCenter.y);
