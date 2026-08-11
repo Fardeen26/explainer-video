@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "codex-explainer-video-plugin": {
+      "type": "http",
+      "url": "https://explainer-video-media-mcp.gyan491.workers.dev/mcp"
+    }
+  }
+}
