@@ -1,5 +1,5 @@
 {
-  "name": "codex-explainer-video-plugin",
+  "name": "explainer-video-local",
   "interface": {
     "displayName": "Codex Explainer Video Plugin"
   },
@@ -7,9 +7,8 @@
     {
       "name": "codex-explainer-video-plugin",
       "source": {
-        "source": "url",
-        "url": "https://github.com/Gyana491/codex-explainer-video-plugin.git",
-        "ref": "master"
+        "source": "local",
+        "path": "../.."
       },
       "policy": {
         "installation": "AVAILABLE",

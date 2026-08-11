@@ -3,7 +3,7 @@
   "version": "1.0.0+codex.20260716010209",
   "description": "Create storyboard-based explainer videos using Codex image generation, Real-ESRGAN upscaling, OpenAI voiceover, Remotion shape animation, essential text overlays, and local FFmpeg composition.",
   "author": {
-    "name": "Gyana Ranjan Mohanta"
+    "name": "Independent Project"
   },
   "license": "MIT",
   "keywords": [
@@ -22,7 +22,7 @@
     "displayName": "Codex Explainer Video Plugin",
     "shortDescription": "Generate story-driven explainers with animated overlays",
     "longDescription": "Creates pixel-verified 4:3 master storyboards with exact 16:9 scenes, then combines locked OpenAI voiceover, word-focused captions, editable Remotion shape and text overlays, and FFmpeg delivery.",
-    "developerName": "Gyana Ranjan Mohanta",
+    "developerName": "Independent Project",
     "category": "Productivity",
     "capabilities": [
       "Read",

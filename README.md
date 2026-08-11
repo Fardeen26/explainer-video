@@ -24,17 +24,29 @@ ffprobe -version
 python3 -m pip install -r requirements-audio.txt
 ```
 
-## Install the plugin
+## Install the plugin locally
 
-Run these commands in order:
+This checkout is configured as a local plugin. Use the marketplace manifest in `.agents/plugins/marketplace.json`; it points to this workspace and does not use a remote GitHub repository.
 
 ```bash
-codex plugin marketplace remove codex-explainer-video-plugin
-codex plugin marketplace add Gyana491/codex-explainer-video-plugin
-codex plugin add codex-explainer-video-plugin@codex-explainer-video-plugin
+codex plugin marketplace add .
+codex plugin add codex-explainer-video-plugin@explainer-video-local
 ```
 
-The first command removes an older marketplace registration. If Codex reports that the marketplace is not installed, continue with the next command.
+If you are running directly from this checkout, the local marketplace entry is already present. If your Codex installation does not accept `.` as a marketplace path, provide the absolute path to this repository instead.
+
+## Environment variables
+
+This local plugin uses the media MCP server at `http://localhost:8787/mcp`, so it does not depend on another project's hosted service.
+
+If you self-host the media service, copy [.env.example](.env.example) to `mcp-server/.dev.vars` and replace the placeholder values. The two required secrets are:
+
+- `OPENAI_API_KEY` — used for per-scene voiceover.
+- `REPLICATE_API_TOKEN` — used for image upscaling.
+
+`OPENAI_TTS_MODEL` and `PUBLIC_MEDIA_BASE_URL` are non-secret Worker settings. Configure them in `mcp-server/wrangler.jsonc`; `PUBLIC_MEDIA_BASE_URL` must point to the public URL of your R2 bucket so generated media can be read by Codex.
+
+`REMOTION_BROWSER_EXECUTABLE` is optional and is only needed when the local Remotion renderer cannot discover Chrome or Edge.
 
 ## Finish setup
 
@@ -43,7 +55,7 @@ The first command removes an older marketplace registration. If Codex reports th
 3. Open or create a writable workspace for the generated storyboard, audio, and video files.
 4. Confirm that FFmpeg is available in the same environment where Codex is running.
 
-No local API keys or MCP server configuration are required for the published plugin — see [Media service](#media-service) below for the default endpoint and self-hosting.
+The local media MCP server must be running before generating videos — see [Media service](#media-service) below.
 
 ## Quick start
 
@@ -61,16 +73,28 @@ The skills carry the story, geometry, and production rules — the prompt only n
 
 ## Media service
 
-The plugin uses OpenAI voiceover through its bundled media service; it does not use ElevenLabs. By default `.mcp.json` points at the author's Cloudflare Worker (`explainer-video-media-mcp.gyan491.workers.dev`). This is third-party infrastructure — availability and quotas are not guaranteed. For production use, self-host:
+The plugin uses OpenAI voiceover through its bundled media service; it does not use ElevenLabs. Start the local media service before creating a video:
 
 ```bash
 cd mcp-server
-cp .dev.vars.example .dev.vars   # set OPENAI_API_KEY and REPLICATE_API_TOKEN
+cp ../.env.example .dev.vars     # set OPENAI_API_KEY and REPLICATE_API_TOKEN
 npm install
-npx wrangler deploy
+npm run cf-typegen
+npm run dev                       # serves http://localhost:8787/mcp
 ```
 
-Then point `.mcp.json`'s `url` at your deployed worker's `/mcp` endpoint. See `mcp-server/README.md` for local dev, R2 configuration, and secret management.
+For a deployed service, create/configure the R2 bucket, set `PUBLIC_MEDIA_BASE_URL` in `wrangler.jsonc`, store the two secrets with Wrangler, and deploy:
+
+```bash
+cd mcp-server
+npm install
+npm run cf-typegen
+npx wrangler secret put OPENAI_API_KEY
+npx wrangler secret put REPLICATE_API_TOKEN
+npm run deploy
+```
+
+For production, deploy your own Worker and update `.mcp.json` to your own `/mcp` endpoint. See [mcp-server/README.md](mcp-server/README.md) for R2 configuration and secret management.
 
 ## Overlays and layout QA
 
@@ -94,9 +118,8 @@ A successful render leaves only the finalized `output/explainer-video.mp4`; the 
 ## Reinstall or update
 
 ```bash
-codex plugin marketplace remove codex-explainer-video-plugin
-codex plugin marketplace add Gyana491/codex-explainer-video-plugin
-codex plugin add codex-explainer-video-plugin@codex-explainer-video-plugin
+codex plugin marketplace add /absolute/path/to/explainer-video-plugin
+codex plugin add codex-explainer-video-plugin@explainer-video-local
 ```
 
 Then restart Codex and use a new task.
