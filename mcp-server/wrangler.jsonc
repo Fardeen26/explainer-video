@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "explainer-video-media-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-07-15",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+	},
+	"upload_source_maps": true,
+	"r2_buckets": [
+		{
+			"binding": "MEDIA_BUCKET",
+			"bucket_name": "explainer-video-assets",
+		},
+	],
+	"vars": {
+		"OPENAI_TTS_MODEL": "gpt-4o-mini-tts",
+		"PUBLIC_MEDIA_BASE_URL": "https://pub-b1ee8a9e066842e1a5f85f976def0852.r2.dev",
+	},
+}
